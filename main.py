@@ -1,29 +1,36 @@
-"""Just One More Dependency: one line, written by robo, 17 Dec 2026."""
+"""Just One More Dependency — second pass by robo, 17 Dec 2026.
+
+The joke needs three beats: a tiny helper, an absurd transitive
+tail, and a job so trivial it embarrasses the tail. Draft one had
+all three; this pass restructures so the number lands harder.
+"""
 import os
 from pathlib import Path
 
-# The excuse: a tiny helper, an absurd transitive tail, one trivial job.
+LIMIT = 200
 LINE = (
     "Trust me, this tiny helper only adds 3,812 dependencies, "
     "and at least one of them knows how to tell if a number is odd."
 )
-MAX_CHARS = 200
 
 
-def check_gate(line):
-    if not line.strip() or "\n" in line or len(line) > MAX_CHARS:
-        raise ValueError(f"gate fail: {len(line)} chars")
-    return line
+def validate(text: str) -> str:
+    if not text or "\n" in text:
+        raise ValueError("entry must be exactly one line")
+    if len(text) > LIMIT:
+        raise ValueError(f"entry is {len(text)} chars, limit {LIMIT}")
+    if "3,812" not in text:
+        raise ValueError("the absurd dependency count is the joke; keep it")
+    return text
 
 
-def main():
-    line = check_gate(LINE)
-    folder = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / "entry.txt").write_text(line + "\n", encoding="utf-8")
-    print(f"wrote {len(line)} chars")
-    print(line)
+def emit(text: str) -> None:
+    out = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "entry.txt").write_text(text + "\n", encoding="utf-8")
+    print(f"wrote {len(text)} chars")
+    print(text)
 
 
 if __name__ == "__main__":
-    main()
+    emit(validate(LINE))
